@@ -10,6 +10,8 @@ find_package(Threads REQUIRED)
 find_package(OpenCV REQUIRED)
 message(STATUS "OpenCV ${OpenCV_VERSION} found")
 
+find_package(nlohmann_json CONFIG REQUIRED)
+
 include(FetchContent)
 set(THREEPP_BUILD_TESTS OFF)
 set(THREEPP_BUILD_EXAMPLES OFF)
@@ -19,13 +21,32 @@ FetchContent_Declare(
         GIT_TAG 2026-09-28
         GIT_SHALLOW TRUE
 )
-FetchContent_MakeAvailable(threepp)
 
-add_library(core core/src/Vehicle.cpp)
+set(SIMPLE_SOCKET_BUILD_TESTS OFF)
+set(SIMPLE_SOCKET_WITH_MQTT OFF)
+set(SIMPLE_SOCKET_WITH_MODBUS OFF)
+set(SIMPLE_SOCKET_WITH_WEBSOCKETS OFF)
+set(SIMPLE_SOCKET_WITH_MEMORY OFF)
+FetchContent_Declare(
+        SimpleSocket
+        GIT_REPOSITORY https://github.com/markaren/SimpleSocket.git
+        GIT_TAG 5d3526387cf16d8545acb9388d414299f04f6055   # week 40 pinned commit
+)
+
+FetchContent_MakeAvailable(threepp SimpleSocket)
+
+add_library(core
+        core/src/Vehicle.cpp
+        core/src/Framing.cpp)
 target_include_directories(core PUBLIC core/include)
 target_compile_features(core PUBLIC cxx_std_20)
+target_link_libraries(core PUBLIC nlohmann_json::nlohmann_json simple_socket)
 
 add_executable(sim
         sim/main.cpp
-        sim/Scene.cpp)
+        sim/Scene.cpp
+        sim/NetworkServer.cpp)
 target_link_libraries(sim PRIVATE core threepp::threepp Threads::Threads)
+
+add_executable(client client/main.cpp)
+target_link_libraries(client PRIVATE core Threads::Threads)

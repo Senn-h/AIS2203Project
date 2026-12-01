@@ -1,6 +1,8 @@
 #include "Scene.hpp"
 #include "aisproject/Mailbox.hpp"
 #include "aisproject/Vehicle.hpp"
+#include "NetworkServer.hpp"
+#include <thread>
 
 using namespace threepp;
 using namespace aisproject;
@@ -13,6 +15,11 @@ int main() {
     VehicleState state;
     Command cmd{0.5, 0.2};               // hard-coded for now; later keyboard / network
     Mailbox<VehicleState> stateOut;      // the network thread will read this
+
+    simple_socket::TCPServer server(9000); // starts the network thread
+    std::jthread net([&server, &stateOut](std::stop_token stop) {   // declared last, joined first
+        runNetwork(stop, server, stateOut);
+    });
 
     canvas.onWindowResize([&](const WindowSize& size) {
         camera->aspect = size.aspect();
