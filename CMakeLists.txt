@@ -21,6 +21,11 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(threepp)
 
-add_executable(sim src/main.cpp
-        src/Mailbox.hpp)
-target_link_libraries(sim PRIVATE threepp::threepp Threads::Threads)
+add_library(core core/src/Vehicle.cpp)
+target_include_directories(core PUBLIC core/include)
+target_compile_features(core PUBLIC cxx_std_20)
+
+add_executable(sim
+        sim/main.cpp
+        sim/Scene.cpp)
+target_link_libraries(sim PRIVATE core threepp::threepp Threads::Threads)

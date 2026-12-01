@@ -1,5 +1,5 @@
 #include "threepp/threepp.hpp"
-#include "Mailbox.hpp"
+#include "../include/aisproject/Mailbox.hpp"
 #include <cmath>
 
 using namespace threepp;
@@ -7,8 +7,6 @@ using namespace threepp;
 struct VehicleState { double x = 0, z = 0, heading = 0, speed = 0; };
 struct Command      { double throttle = 0, steering = 0; };
 
-// Simple kinematic model. Forward is the car's local -z, so a camera
-// mounted on it (cameras look down -z) faces forward.
 void stepPhysics(VehicleState& s, const Command& c, double dt) {
     s.speed   += c.throttle * dt;
     s.heading += c.steering * s.speed * dt;
@@ -40,8 +38,8 @@ int main() {
     scene->add(car);
 
     VehicleState state;
-    Command cmd{0.5, 0.2};               // hard-coded for now; later from the network
-    Mailbox<VehicleState> stateOut;      // the network thread will read this
+    Command cmd{0.5, 0.2};
+    Mailbox<VehicleState> stateOut;
 
     canvas.onWindowResize([&](const WindowSize& size) {
         camera->aspect = size.aspect();
