@@ -19,8 +19,8 @@ int main(int argc, char** argv) {
             auto t = nlohmann::json::parse(msg->begin(), msg->end()).get<Telemetry>(); // Bytes to data
             std::cout << "x=" << t.x << " z=" << t.z << " heading=" << t.heading
                       << " speed=" << t.speed << "\n";
-            // Tiny controller: hold 3 m/s while turning left.
-            const Command cmd{t.speed < 3.0 ? 1.0 : 0.0, 0.2};
+            // Tiny controller: hold 8 m/s while turning left.
+            const Command cmd{t.speed < 8.0 ? 1.0 : 0.0, 0.2};
             const std::string text = nlohmann::json(cmd).dump();
             if (!sendMessage(*conn, {text.begin(), text.end()})) break;
         } catch (const nlohmann::json::exception& e) {
