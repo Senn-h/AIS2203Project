@@ -3,6 +3,7 @@
 #include "aisproject/Vehicle.hpp"
 #include "NetworkServer.hpp"
 #include <thread>
+#include <chrono>
 
 using namespace threepp;
 using namespace aisproject;
@@ -13,12 +14,12 @@ int main() {
     auto [scene, camera, car] = createScene(canvas.aspect());
 
     VehicleState state;
-    Command cmd{0.5, 0.2};               // hard-coded for now; later keyboard / network
     Mailbox<VehicleState> stateOut;      // the network thread will read this
-
+    Mailbox<ReceivedCommand> cmdIn;
     simple_socket::TCPServer server(9000); // starts the network thread
-    std::jthread net([&server, &stateOut](std::stop_token stop) {   // declared last, joined first
-        runNetwork(stop, server, stateOut);
+
+    std::jthread net([&server, &stateOut, &cmdIn](std::stop_token stop) {   // declared last, joined first
+        runNetwork(stop, server, stateOut, cmdIn);
     });
 
     canvas.onWindowResize([&](const WindowSize& size) {
@@ -32,6 +33,12 @@ int main() {
     Clock clock;
 
     canvas.animate([&] {
+        Command cmd{-2.0, 0.0}; // no command, brake
+        if (auto c = cmdIn.latest();
+            c && std::chrono::steady_clock::now() - c->at < std::chrono::milliseconds(300)) {
+            cmd = c->cmd;                                              // use fresh command
+        }
+
         accumulator += clock.getDelta();
         while (accumulator >= dt) {
             stepPhysics(state, cmd, dt);

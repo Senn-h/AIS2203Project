@@ -9,7 +9,7 @@
 using namespace aisproject;
 
 void runNetwork(std::stop_token stop, simple_socket::TCPServer& server,
-                const Mailbox<VehicleState>& stateIn) {
+                const Mailbox<VehicleState>& stateIn, Mailbox<ReceivedCommand>& cmdOut) {
     // request_stop() can't wake a blocked accept(), close the socket instead
     std::stop_callback unblock(stop, [&server] { server.close(); });
 
@@ -28,6 +28,15 @@ void runNetwork(std::stop_token stop, simple_socket::TCPServer& server,
                 const Telemetry t{s->x, s->z, s->heading, s->speed};
                 const std::string text = nlohmann::json(t).dump();
                 if (!sendMessage(*conn, {text.begin(), text.end()})) break;   // client left
+
+                auto reply = readMessage(*conn);     // the client answers every state with one command
+                if (!reply) break;  // client left
+                try {
+                    const auto cmd = nlohmann::json::parse(reply->begin(), reply->end()).get<Command>();
+                    cmdOut.set({cmd, std::chrono::steady_clock::now()});
+                } catch (const nlohmann::json::exception& e) {
+                    std::cerr << "[net] bad command: " << e.what() << "\n";
+                }
             }
             next += std::chrono::milliseconds(50);   // rolling deadline, no drift
             std::this_thread::sleep_until(next);

@@ -40,9 +40,9 @@ You can kill the client and start it again, and it reconnects.
 ## Done
 - Car moving
 - Network thread + client
+- Send commands back to the sim
 
 ## To do
-- Send commands back to the sim
 - Road + lane sensor
 - Manual/automatic mode
 - Autopilot program
