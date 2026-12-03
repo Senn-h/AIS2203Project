@@ -4,6 +4,7 @@ project(aisproject CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/bin")
+option(AISPROJECT_BUILD_TESTS "Build the unit tests" ON)
 
 find_package(Threads REQUIRED)
 
@@ -52,3 +53,23 @@ target_link_libraries(sim PRIVATE core threepp::threepp Threads::Threads)
 
 add_executable(client client/main.cpp)
 target_link_libraries(client PRIVATE core Threads::Threads)
+
+if(AISPROJECT_BUILD_TESTS)
+    FetchContent_Declare(
+            Catch2
+            GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+            GIT_TAG v3.5.2
+    )
+    FetchContent_MakeAvailable(Catch2)
+
+    add_executable(tests
+            tests/test_vehicle.cpp
+            tests/test_sensor.cpp
+            tests/test_messages.cpp
+            tests/test_framing.cpp
+            tests/test_mailbox.cpp)
+    target_link_libraries(tests PRIVATE core Catch2::Catch2WithMain Threads::Threads)
+
+    enable_testing()
+    add_test(NAME unit COMMAND tests)   # so ctest runs it
+endif()

@@ -1,0 +1,25 @@
+#include <catch2/catch_test_macros.hpp>
+#include "aisproject/Messages.hpp"
+
+using namespace aisproject;
+using nlohmann::json;
+
+TEST_CASE("Telemetry survives a JSON round trip") {
+    const Telemetry in{1.5, -2.25, 0.3, 4.0};
+    const std::string text = json(in).dump();
+    const Telemetry out = json::parse(text).get<Telemetry>();
+    REQUIRE(out.x == in.x);
+    REQUIRE(out.z == in.z);
+    REQUIRE(out.heading == in.heading);
+    REQUIRE(out.speed == in.speed);
+}
+
+TEST_CASE("Command survives a JSON round trip") {
+    const Command out = json::parse(json(Command{1.0, -0.2}).dump()).get<Command>();
+    REQUIRE(out.throttle == 1.0);
+    REQUIRE(out.steering == -0.2);
+}
+
+TEST_CASE("invalid JSON is rejected") {
+    REQUIRE_THROWS_AS(json::parse("{not json"), json::exception);
+}
