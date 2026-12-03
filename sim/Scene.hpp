@@ -1,5 +1,6 @@
 #pragma once
 #include "threepp/threepp.hpp"
+#include "aisproject/Road.hpp"
 
 struct SimScene {
     std::shared_ptr<threepp::Scene> scene;
@@ -7,4 +8,4 @@ struct SimScene {
     std::shared_ptr<threepp::Mesh> car;
 };
 
-SimScene createScene(float aspect);
+SimScene createScene(float aspect, const aisproject::Road& road);

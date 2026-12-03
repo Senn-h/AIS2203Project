@@ -2,8 +2,10 @@
 #include "aisproject/Mailbox.hpp"
 #include "aisproject/Vehicle.hpp"
 #include "NetworkServer.hpp"
+#include "aisproject/Road.hpp"
 #include <thread>
 #include <chrono>
+#include <iostream>
 
 using namespace threepp;
 using namespace aisproject;
@@ -11,9 +13,13 @@ using namespace aisproject;
 int main() {
     Canvas canvas{"Simulator"};
     GLRenderer renderer{canvas};
-    auto [scene, camera, car] = createScene(canvas.aspect());
+    const unsigned roadSeed = 42;                       // change for a different road
+    const Road road = Road::procedural(roadSeed);
+    std::cout << "[sim] road seed " << roadSeed << "\n";
+    auto [scene, camera, car] = createScene(canvas.aspect(), road);
 
-    VehicleState state;
+    const Pose2 start = road.start();
+    VehicleState state{start.x, start.z, start.heading, 0};
     Mailbox<VehicleState> stateOut;      // the network thread will read this
     Mailbox<ReceivedCommand> cmdIn;
     simple_socket::TCPServer server(9000); // starts the network thread
