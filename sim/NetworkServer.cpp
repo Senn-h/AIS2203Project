@@ -10,7 +10,8 @@
 using namespace aisproject;
 
 void runNetwork(std::stop_token stop, simple_socket::TCPServer& server,
-                const Mailbox<VehicleState>& stateIn, Mailbox<ReceivedCommand>& cmdOut) {
+                const Mailbox<VehicleState>& stateIn, Mailbox<ReceivedCommand>& cmdOut,
+                const Road& road) {
     // request_stop() can't wake a blocked accept(), close the socket instead
     NoisySensor sensor;
     std::stop_callback unblock(stop, [&server] { server.close(); });
@@ -27,7 +28,7 @@ void runNetwork(std::stop_token stop, simple_socket::TCPServer& server,
         auto next = std::chrono::steady_clock::now();
         while (!stop.stop_requested()) {             // send at 20 Hz
             if (auto s = stateIn.latest()) {
-                const Telemetry t = sensor.read(*s);
+                const Telemetry t = sensor.read(*s, road);
                 const std::string text = nlohmann::json(t).dump();
                 if (!sendMessage(*conn, {text.begin(), text.end()})) break;   // client left
 

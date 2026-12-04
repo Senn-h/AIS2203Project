@@ -24,8 +24,8 @@ int main() {
     Mailbox<ReceivedCommand> cmdIn;
     simple_socket::TCPServer server(9000); // starts the network thread
 
-    std::jthread net([&server, &stateOut, &cmdIn](std::stop_token stop) {   // declared last, joined first
-        runNetwork(stop, server, stateOut, cmdIn);
+    std::jthread net([&server, &stateOut, &cmdIn, &road](std::stop_token stop) {   // declared last, joined first
+        runNetwork(stop, server, stateOut, cmdIn, road);
     });
 
     canvas.onWindowResize([&](const WindowSize& size) {

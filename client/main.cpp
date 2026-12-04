@@ -3,6 +3,7 @@
 #include <simple_socket/TCPSocket.hpp>
 #include <iostream>
 #include <string>
+#include <algorithm>
 
 using namespace aisproject;
 
@@ -17,10 +18,13 @@ int main(int argc, char** argv) {
     while (auto msg = readMessage(*conn)) {
         try {
             auto t = nlohmann::json::parse(msg->begin(), msg->end()).get<Telemetry>(); // Bytes to data
-            std::cout << "x=" << t.x << " z=" << t.z << " heading=" << t.heading
-                      << " speed=" << t.speed << "\n";
-            // Tiny controller: hold 8 m/s while turning left.
-            const Command cmd{t.speed < 8.0 ? 1.0 : 0.0, 0.2};
+            std::cout << "speed=" << t.speed << "  crossTrack=" << t.crossTrack
+                      << "  headingErr=" << t.headingErr << "\n";
+
+            // Lane keeping: steer back toward the centreline, hold 8 m/s.
+            const double steering = std::clamp(-0.3 * t.crossTrack - 1.0 * t.headingErr, -0.3, 0.3);
+            const Command cmd{t.speed < 8.0 ? 1.0 : 0.0, steering};
+
             const std::string text = nlohmann::json(cmd).dump();
             if (!sendMessage(*conn, {text.begin(), text.end()})) break;
         } catch (const nlohmann::json::exception& e) {

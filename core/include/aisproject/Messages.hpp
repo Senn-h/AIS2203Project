@@ -3,7 +3,11 @@
 
 namespace aisproject {
     struct Telemetry {  // what gets sent over the network
-        double x = 0, z = 0, heading = 0, speed = 0;
+        double x = 0, z = 0;
+        double heading = 0;
+        double speed = 0;
+        double crossTrack = 0;    // [m]   not driving on the centerline
+        double headingErr = 0;    // [rad] pointing in the wrong direction
     };
 
     struct Command {
@@ -11,6 +15,6 @@ namespace aisproject {
         double steering = 0;
     };
 
-    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Telemetry, x, z, heading, speed) // to_json/from_json
+    NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Telemetry, x, z, heading, speed, crossTrack, headingErr) // to_json/from_json
     NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(Command, throttle, steering)
 }

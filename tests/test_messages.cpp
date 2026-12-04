@@ -5,13 +5,15 @@ using namespace aisproject;
 using nlohmann::json;
 
 TEST_CASE("Telemetry survives a JSON round trip") {
-    const Telemetry in{1.5, -2.25, 0.3, 4.0};
+    const Telemetry in{1.5, -2.25, 0.3, 4.0, -0.1, 0.05};
     const std::string text = json(in).dump();
     const Telemetry out = json::parse(text).get<Telemetry>();
     REQUIRE(out.x == in.x);
     REQUIRE(out.z == in.z);
     REQUIRE(out.heading == in.heading);
     REQUIRE(out.speed == in.speed);
+    REQUIRE(out.crossTrack == in.crossTrack);
+    REQUIRE(out.headingErr == in.headingErr);
 }
 
 TEST_CASE("Command survives a JSON round trip") {
