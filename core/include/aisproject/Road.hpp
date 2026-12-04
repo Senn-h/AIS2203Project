@@ -17,7 +17,8 @@ namespace aisproject {
         explicit Road(std::vector<Point2> centreline, double width);
 
         // Random closed loop
-        static Road procedural(unsigned seed, double radius = 25.0, double width = 4.0, int points = 400);
+        static Road procedural(unsigned seed, double radius = 25.0, double width = 4.0, int points = 400,
+                          double wiggle = 0.3, int maxBumps = 4);
 
         // A pose on the centreline at point 0
         Pose2 start() const;

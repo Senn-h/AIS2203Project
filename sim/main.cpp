@@ -6,6 +6,7 @@
 #include <thread>
 #include <chrono>
 #include <iostream>
+#include <random>
 
 using namespace threepp;
 using namespace aisproject;
@@ -13,8 +14,18 @@ using namespace aisproject;
 int main() {
     Canvas canvas{"Simulator"};
     GLRenderer renderer{canvas};
-    const unsigned roadSeed = 42;                       // change for a different road
-    const Road road = Road::procedural(roadSeed);
+    const unsigned roadSeed = std::random_device{}();// changes every run for a different road
+
+    std::mt19937 trackRng(roadSeed);
+    const double radius   = std::uniform_real_distribution<double>(15.0, 30.0)(trackRng);
+    const double wiggle   = std::uniform_real_distribution<double>(0.3, 0.7)(trackRng);
+    const int    maxBumps = std::uniform_int_distribution<int>(4, 6)(trackRng);
+    const int    points   = static_cast<int>(radius * 25); // more points on bigger tracks
+
+    std::cout << "[sim] track: radius " << radius << " m, wiggle " << wiggle
+              << ", maxBumps " << maxBumps << "\n";
+    const Road road = Road::procedural(roadSeed, radius, 4.0, points, wiggle, maxBumps);
+
     std::cout << "[sim] road seed " << roadSeed << "\n";
     auto [scene, camera, car] = createScene(canvas.aspect(), road);
 

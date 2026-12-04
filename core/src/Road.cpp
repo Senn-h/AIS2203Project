@@ -24,7 +24,8 @@ Road::Road(std::vector<Point2> centreline, double width)
     if (pts_.size() < 3) throw std::invalid_argument("Road needs at least 3 points");
 }
 
-Road Road::procedural(unsigned seed, double radius, double width, int n) {
+    Road Road::procedural(unsigned seed, double radius, double width, int n,
+                          double wiggle, int maxBumps) {
     std::mt19937 rng(seed);
     std::uniform_real_distribution<double> phase(0.0, 2 * std::numbers::pi); // angle between 0 and 360°
     std::uniform_real_distribution<double> size(0.0, 1.0);
@@ -32,9 +33,10 @@ Road Road::procedural(unsigned seed, double radius, double width, int n) {
     // the road gets  affected for either 2, 3 or 4 bumps in the circle
     // the final road is a combination of these different circle combined
     // amp is the amplitude and the size, phi is where the bumps are in the circle
-    double amp[5] = {}, phi[5] = {};
-    for (int k = 2; k <= 4; ++k) {
-        amp[k] = 0.3 * size(rng) / k;
+    // wiggle scales every bump
+    std::vector<double> amp(maxBumps + 1), phi(maxBumps + 1);
+    for (int k = 2; k <= maxBumps; ++k) {
+        amp[k] = wiggle * size(rng) / k;
         phi[k] = phase(rng);
     }
 
@@ -43,9 +45,10 @@ Road Road::procedural(unsigned seed, double radius, double width, int n) {
     for (int i = 0; i < n; ++i) {
         const double t = 2 * std::numbers::pi * i / n; // makes for a circle
         double r = radius;
-        for (int k = 2; k <= 4; ++k) { // different bump sizes added together
+        for (int k = 2; k <= maxBumps; ++k) {
             r += radius * amp[k] * std::sin(k * t + phi[k]);
         }
+        r = std::max(r, 0.2 * radius); // never through the centre
         p.push_back({r * std::cos(t), -r * std::sin(t)}); // angle and distance into x and z
     }
     return Road(std::move(p), width);
