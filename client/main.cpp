@@ -22,8 +22,8 @@ int main(int argc, char** argv) {
                       << "  headingErr=" << t.headingErr << "\n";
 
             // Lane keeping: steer back toward the centreline, hold 8 m/s.
-            const double steering = std::clamp(-0.3 * t.crossTrack - 1.0 * t.headingErr, -0.3, 0.3);
-            const Command cmd{t.speed < 8.0 ? 1.0 : 0.0, steering};
+            const double steering = std::clamp(-0.3 * t.crossTrack - 1.0 * t.headingErr, -0.4, 0.4);
+            const Command cmd{t.speed < 10.0 ? 1.0 : 0.0, steering};
 
             const std::string text = nlohmann::json(cmd).dump();
             if (!sendMessage(*conn, {text.begin(), text.end()})) break;

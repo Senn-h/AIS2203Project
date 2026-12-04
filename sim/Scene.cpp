@@ -9,7 +9,7 @@ SimScene createScene(float aspect, const aisproject::Road& road) {
     s.scene->background = Color::aliceblue;
 
     s.camera = PerspectiveCamera::create(75, aspect, 0.1f, 1000.f);
-    s.camera->position.set(0, 30, 25);
+    s.camera->position.set(0, 30, 30);
     s.camera->lookAt({0, 0, 0});
 
     auto groundMat = MeshBasicMaterial::create();
