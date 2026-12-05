@@ -9,8 +9,8 @@ TEST_CASE("same seed gives the same readings") {
     const Road road = Road::procedural(7);
     const VehicleState s{1, 2, 0.5, 3};
     NoisySensor a(42), b(42);
-    const Telemetry ta = a.read(s, road);
-    const Telemetry tb = b.read(s, road);
+    const Telemetry ta = a.read(s, road, {});
+    const Telemetry tb = b.read(s, road, {});
     REQUIRE(ta.x == tb.x);
     REQUIRE(ta.speed == tb.speed);
     REQUIRE(ta.crossTrack == tb.crossTrack);
@@ -26,7 +26,7 @@ TEST_CASE("readings are noisy but average out to the true value") {
     bool sawNoise = false;
     const int n = 5000;
     for (int i = 0; i < n; ++i) {
-        const Telemetry t = sensor.read(s, road);
+        const Telemetry t = sensor.read(s, road, {});
         speedSum += t.speed;
         crossSum += t.crossTrack;
         if (t.speed != 3.0) sawNoise = true;
@@ -40,6 +40,6 @@ TEST_CASE("a standing car never reads a negative speed") {
     const Road road = Road::procedural(7);
     NoisySensor sensor(3);
     for (int i = 0; i < 1000; ++i) {
-        REQUIRE(sensor.read(VehicleState{}, road).speed >= 0.0);
+        REQUIRE(sensor.read(VehicleState{}, road, {}).speed >= 0.0);
     }
 }
