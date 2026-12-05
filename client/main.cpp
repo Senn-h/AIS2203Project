@@ -1,9 +1,11 @@
 #include "aisproject/Framing.hpp"
 #include "aisproject/Messages.hpp"
+#include "aisproject/Lidar.hpp"
 #include <simple_socket/TCPSocket.hpp>
 #include <iostream>
 #include <string>
 #include <algorithm>
+#include <numbers>
 
 using namespace aisproject;
 
@@ -18,8 +20,19 @@ int main(int argc, char** argv) {
     while (auto msg = readMessage(*conn)) {
         try {
             auto t = nlohmann::json::parse(msg->begin(), msg->end()).get<Telemetry>(); // Bytes to data
+
+            // Which lidar sees nearest and how far
+            std::size_t nearestRay = 0;
+            for (std::size_t i = 1; i < t.ranges.size(); ++i)
+                if (t.ranges[i] < t.ranges[nearestRay]) nearestRay = i;
+            const bool seen = !t.ranges.empty() && t.ranges[nearestRay] < lidarMaxRange;
+
             std::cout << "speed=" << t.speed << "  crossTrack=" << t.crossTrack
-                      << "  headingErr=" << t.headingErr << "\n";
+                << "  headingErr=" << t.headingErr;
+            if (seen)
+                std::cout << "  barrel " << t.ranges[nearestRay] << " m away at "
+                          << lidarAngles[nearestRay] * 180.0 / std::numbers::pi << " deg";   // pos means left
+            std::cout << "\n";
 
             // Lane keeping: steer back toward the centreline, hold 8 m/s.
             const double steering = std::clamp(-0.3 * t.crossTrack - 1.0 * t.headingErr, -0.4, 0.4);

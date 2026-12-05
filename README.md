@@ -37,6 +37,52 @@ Dependencies: threepp and SimpleSocket (FetchContent), nlohmann-json and OpenCV 
 
 You can kill the client and start it again, and it reconnects.
 
+## Lidar
+
+The car has a simulated lidar: a fan of **61 rays**, 2° apart, from 60° right to
+60° left of where the car is pointing. Every message to the client contains one
+distance per ray. A ray that hits nothing reads the maximum range, 30 m.
+
+### Why 2° between rays
+
+Rays spread apart the further out they go. At 30 m, two neighbouring rays are
+30 m · 2° (0.035 rad) = **1.05 m** apart, which is less than a barrel's width (1.2 m),
+so a barrel can never slip between two rays. With 10° spacing, a barrel could stay
+unseen until it was only 6.9 m away.
+
+### How one ray measures a distance
+
+A ray starts at the car and goes straight out in a direction `d`:
+
+```
+point at distance t along the ray = start + t · d
+```
+
+A barrel is a circle with a centre `c` and a radius `r`. The ray hits the barrel
+where a point on the ray is exactly `r` away from the centre:
+
+```
+| start + t · d − c | = r
+```
+
+Squaring both sides gives a quadratic equation in `t`:
+
+```
+t² + 2·b·t + k = 0      with   b = (start − c) · d
+                               k = |start − c|² − r²
+```
+
+- If `b² − k < 0` there is no solution: the ray **misses** the barrel.
+- Otherwise there are two solutions: where the ray **enters** the circle and where
+  it **leaves**. The smaller one, `t = −b − √(b² − k)`, is the distance to the
+  barrel's surface, which is what the lidar reports.
+- If `t < 0`, the barrel is behind the car and is ignored.
+
+With several barrels, each ray reports the nearest one it hits. A little noise
+(3 cm) is added, like a real lidar.
+
+**Example:** a barrel 10 m straight ahead with radius 0.6 m reads 10 − 0.6 = **9.4 m**.
+
 ## Done
 - Car moving
 - Network thread + client
