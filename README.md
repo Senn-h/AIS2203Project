@@ -91,8 +91,9 @@ With several barrels, each ray reports the nearest one it hits. A little noise
 - Lane sensor
 - Autopilot program
 - Obstacles
+- Lidar camera
 
 ## To do
-- Lidar camera
+- Car collision
 - Braking/avoiding
 - Manual/automatic mode

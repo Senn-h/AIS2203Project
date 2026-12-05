@@ -26,7 +26,7 @@ TEST_CASE("a ray reports the nearest of two barrels") {
     REQUIRE_THAT(castRay(0, 0, 0.0, barrels), WithinAbs(7.4, 1e-9));
 }
 
-TEST_CASE("two rays see two different barrels: each ray reports its own, the nearest is the closer one") {
+TEST_CASE("two rays see two different barrels and the nearest one is reported") {
     const Road road = Road::procedural(7);
     const VehicleState car{0, 0, 0.0, 0.0}; // at the origin, facing -z
     NoisySensor sensor(1);
