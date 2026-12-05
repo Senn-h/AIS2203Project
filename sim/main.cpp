@@ -3,6 +3,7 @@
 #include "aisproject/Vehicle.hpp"
 #include "NetworkServer.hpp"
 #include "aisproject/Road.hpp"
+#include "aisproject/Obstacles.hpp"
 #include <thread>
 #include <chrono>
 #include <iostream>
@@ -27,7 +28,8 @@ int main() {
     const Road road = Road::procedural(roadSeed, radius, 4.0, points, wiggle, maxBumps);
 
     std::cout << "[sim] road seed " << roadSeed << "\n";
-    auto [scene, camera, car] = createScene(canvas.aspect(), road);
+    const std::vector<Obstacle> obstacles = placeObstacles(road, roadSeed);
+    auto [scene, camera, car] = createScene(canvas.aspect(), road, obstacles);
 
     const Pose2 start = road.start();
     VehicleState state{start.x, start.z, start.heading, 0};

@@ -44,7 +44,9 @@ You can kill the client and start it again, and it reconnects.
 - Road
 - Lane sensor
 - Autopilot program
+- Obstacles
 
 ## To do
+- Lidar camera
+- Braking/avoiding
 - Manual/automatic mode
-- Obstacles + braking

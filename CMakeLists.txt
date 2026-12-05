@@ -40,7 +40,8 @@ add_library(core
         core/src/Vehicle.cpp
         core/src/Framing.cpp
         core/src/Sensor.cpp
-        core/src/Road.cpp)
+        core/src/Road.cpp
+        core/src/Obstacles.cpp)
 target_include_directories(core PUBLIC core/include)
 target_compile_features(core PUBLIC cxx_std_20)
 target_link_libraries(core PUBLIC nlohmann_json::nlohmann_json simple_socket)
@@ -67,7 +68,8 @@ if(AISPROJECT_BUILD_TESTS)
             tests/test_sensor.cpp
             tests/test_messages.cpp
             tests/test_framing.cpp
-            tests/test_mailbox.cpp)
+            tests/test_mailbox.cpp
+            core/src/Obstacles.cpp)
     target_link_libraries(tests PRIVATE core Catch2::Catch2WithMain Threads::Threads)
 
     enable_testing()

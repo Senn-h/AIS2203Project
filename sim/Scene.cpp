@@ -3,7 +3,8 @@
 
 using namespace threepp;
 
-SimScene createScene(float aspect, const aisproject::Road& road) {
+SimScene createScene(float aspect, const aisproject::Road& road,
+                     const std::vector<aisproject::Obstacle>& obstacles) {
     SimScene s;
     s.scene = Scene::create();
     s.scene->background = Color::aliceblue;
@@ -34,6 +35,16 @@ SimScene createScene(float aspect, const aisproject::Road& road) {
                           static_cast<float>((a.z + b.z) / 2)); // place halfway between points
         seg->rotation.y = static_cast<float>(std::atan2(-dx, -dz)); // direction of the points
         s.scene->add(seg);
+    }
+
+    auto barrelMat = MeshBasicMaterial::create();
+    barrelMat->color = Color::orange;
+    for (const auto& o : obstacles) {                                 // one 1 m tall barrel each
+        auto barrel = Mesh::create(CylinderGeometry::create(static_cast<float>(o.radius),
+                                                            static_cast<float>(o.radius), 1.0f, 16),
+                                   barrelMat);
+        barrel->position.set(static_cast<float>(o.x), 0.5f, static_cast<float>(o.z));
+        s.scene->add(barrel);
     }
 
     auto carMat = MeshBasicMaterial::create();
