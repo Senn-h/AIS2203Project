@@ -4,6 +4,7 @@
 #include "NetworkServer.hpp"
 #include "aisproject/Road.hpp"
 #include "aisproject/Obstacles.hpp"
+#include "KeyInput.hpp"
 #include <thread>
 #include <chrono>
 #include <iostream>
@@ -18,7 +19,7 @@ int main() {
     const unsigned roadSeed = std::random_device{}();// changes every run for a different road
 
     std::mt19937 trackRng(roadSeed);
-    const double radius   = std::uniform_real_distribution<double>(15.0, 30.0)(trackRng);
+    const double radius   = std::uniform_real_distribution<double>(20.0, 40.0)(trackRng);
     const double wiggle   = std::uniform_real_distribution<double>(0.3, 0.7)(trackRng);
     const int    maxBumps = std::uniform_int_distribution<int>(4, 6)(trackRng);
     const int    points   = static_cast<int>(radius * 25); // more points on bigger tracks
@@ -41,6 +42,9 @@ int main() {
         runNetwork(stop, server, stateOut, cmdIn, road, obstacles);
     });
 
+    KeyInput keys;
+    canvas.addKeyListener(keys);
+
     canvas.onWindowResize([&](const WindowSize& size) {
         camera->aspect = size.aspect();
         camera->updateProjectionMatrix();
@@ -51,16 +55,33 @@ int main() {
     double accumulator = 0.0;
     Clock clock;
 
+    bool crashed = false;
+
     canvas.animate([&] {
-        Command cmd{-2.0, 0.0}; // no command, brake
-        if (auto c = cmdIn.latest();
-            c && std::chrono::steady_clock::now() - c->at < std::chrono::milliseconds(300)) {
-            cmd = c->cmd;                                              // use fresh command
+        Command cmd;
+        if (keys.mode() == Mode::Manual) {
+            cmd = keys.manualCommand();
+        } else {
+            cmd = Command{-2.0, 0.0};       // no fresh command from the client, brake
+            if (auto c = cmdIn.latest();
+                c && std::chrono::steady_clock::now() - c->at < std::chrono::milliseconds(300)) {
+                cmd = c->cmd;
+            }
         }
 
         accumulator += clock.getDelta();
         while (accumulator >= dt) {
-            stepPhysics(state, cmd, dt);
+            if (!crashed) stepPhysics(state, cmd, dt);     // a crashed car doesn't move any more
+
+            // did the car hit a barrel
+            for (const auto& o : obstacles) {
+                if (!crashed && hits(state, o)) {
+                    crashed = true;
+                    state.speed = 0;
+                    if (auto* m = car->materialAs<MeshBasicMaterial>()) m->color = Color::black;   // show it
+                    std::cout << "[sim] COLLISION with the barrel at (" << o.x << ", " << o.z << ")\n";
+                }
+            }
             accumulator -= dt;
         }
         stateOut.set(state);
@@ -69,6 +90,7 @@ int main() {
         car->position.z = static_cast<float>(state.z);
         car->rotation.y = static_cast<float>(state.heading);
 
+        camera->position.set(static_cast<float>(state.x), 18.0f, static_cast<float>(state.z) + 18.0f);
         renderer.render(*scene, *camera);
     });
 }

@@ -1,4 +1,5 @@
 #include "Scene.hpp"
+#include "aisproject/Vehicle.hpp"
 #include <cmath>
 
 using namespace threepp;
@@ -9,7 +10,7 @@ SimScene createScene(float aspect, const aisproject::Road& road,
     s.scene = Scene::create();
     s.scene->background = Color::aliceblue;
 
-    s.camera = PerspectiveCamera::create(75, aspect, 0.1f, 1000.f);
+    s.camera = PerspectiveCamera::create(60, aspect, 0.1f, 1000.f);
     s.camera->position.set(0, 30, 30);
     s.camera->lookAt({0, 0, 0});
 
@@ -49,7 +50,7 @@ SimScene createScene(float aspect, const aisproject::Road& road,
 
     auto carMat = MeshBasicMaterial::create();
     carMat->color = Color::red;
-    s.car = Mesh::create(BoxGeometry::create(1, 0.5, 2), carMat);
+    s.car = Mesh::create(BoxGeometry::create(aisproject::carWidth, 0.5, aisproject::carLength), carMat);
     s.car->position.y = 0.25;
     s.scene->add(s.car);
 

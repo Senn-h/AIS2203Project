@@ -21,6 +21,7 @@ namespace aisproject {
         std::normal_distribution<double> laneNoise_{0.0, 0.05};       // [m]
         std::normal_distribution<double> laneAngleNoise_{0.0, 0.01};  // [rad]
         std::normal_distribution<double> lidarNoise_{0.0, 0.03};      // [m]
+        std::normal_distribution<double> objectNoise_{0.0, 0.05};     // [m]
     };
 
 }

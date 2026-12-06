@@ -24,6 +24,20 @@ namespace aisproject {
             if (d >= lidarMaxRange) t.ranges.push_back(lidarMaxRange);              // nothing hit, no noise
             else t.ranges.push_back(std::clamp(d + lidarNoise_(rng_), 0.0, lidarMaxRange));
         }
+
+        // Object detector: every barrel from 1 m behind to 30 m ahead
+        const double lap = road.length();
+        for (const auto& o : obstacles) {
+            const RoadError oe = road.errorAt(o.x, o.z, 0.0);
+            double ahead = oe.station - e.station;                     // metres along the road
+            if (ahead < -lap / 2) ahead += lap;                        // across the start line
+            if (ahead > lap / 2) ahead -= lap;
+            if (ahead > -1.0 && ahead < lidarMaxRange)
+                t.obstacles.push_back({ahead + objectNoise_(rng_), oe.crossTrack + objectNoise_(rng_)});
+        }
+        std::sort(t.obstacles.begin(), t.obstacles.end(),
+                  [](const DetectedObstacle& a, const DetectedObstacle& b) { return a.distance < b.distance; });
+
         return t;
     }
 

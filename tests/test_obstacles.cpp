@@ -25,3 +25,13 @@ TEST_CASE("barrels are at least half on the road and never block it") {
         REQUIRE(2.0 + std::abs(offset) - o.radius >= 1.4);
     }
 }
+
+TEST_CASE("the road's station counts metres from the start") {
+    const Road road = Road::procedural(7);
+    const Pose2 p = road.start();
+    REQUIRE(std::abs(road.errorAt(p.x, p.z, p.heading).station) < 1e-9);    // the start is at 0 m
+    const auto& q = road.centreline()[100];
+    const double s = road.errorAt(q.x, q.z, 0.0).station;
+    REQUIRE(s > 0.0);
+    REQUIRE(s < road.length());     // within one lap
+}

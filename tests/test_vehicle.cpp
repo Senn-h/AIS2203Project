@@ -30,3 +30,12 @@ TEST_CASE("heading stays within [-pi, pi] while driving circles") {
         REQUIRE(s.heading <= std::numbers::pi);
     }
 }
+
+TEST_CASE("the car hits a barrel it touches, and misses one beside it") {
+    // Car at the origin facing -z: its body runs 1 m ahead/behind and 0.5 m to each side.
+    const VehicleState car{0, 0, 0.0, 0.0};
+    REQUIRE(hits(car, {0.0, -1.5, 0.6}));        // just in front: 1.5 − 0.6 = 0.9 m < 1 m to the bumper
+    REQUIRE(hits(car, {0.9, 0.0, 0.6}));         // beside it, overlapping the 0.5 m side
+    REQUIRE_FALSE(hits(car, {0.0, -2.0, 0.6}));  // 0.4 m in front of the bumper
+    REQUIRE_FALSE(hits(car, {1.2, 0.0, 0.6}));   // 0.1 m beside the car
+}

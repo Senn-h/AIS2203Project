@@ -22,6 +22,14 @@ double wrapAngle(double a) {
 Road::Road(std::vector<Point2> centreline, double width)
     : pts_(std::move(centreline)), width_(width) {
     if (pts_.size() < 3) throw std::invalid_argument("Road needs at least 3 points");
+
+    // distance along the road to every point
+    cumulative_.push_back(0.0);
+    for (std::size_t i = 0; i < pts_.size(); ++i) {
+        const Point2& a = pts_[i];
+        const Point2& b = pts_[(i + 1) % pts_.size()];
+        cumulative_.push_back(cumulative_.back() + std::hypot(b.x - a.x, b.z - a.z));
+    }
 }
 
     Road Road::procedural(unsigned seed, double radius, double width, int n,
@@ -83,6 +91,7 @@ RoadError Road::errorAt(double x, double z, double heading) const {
             best.crossTrack = (x - px) * uz + (z - pz) * (-ux);
             const double roadHeading = std::atan2(-ux, -uz); // same heading as stepPhysics: forward = (-sin h, -cos h)
             best.headingErr = wrapAngle(heading - roadHeading);
+            best.station = cumulative_[i] + t * len;          // metres along the road
         }
     }
     return best;

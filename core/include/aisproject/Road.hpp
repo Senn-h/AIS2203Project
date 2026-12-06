@@ -10,6 +10,7 @@ namespace aisproject {
     struct RoadError {
         double crossTrack = 0;   // [m] how far car is off centerline
         double headingErr = 0;   // [rad] how far car is off from the road facing dir
+        double station = 0;      // [m] how far along the road this spot is, from point 0
     };
 
     class Road {
@@ -17,7 +18,7 @@ namespace aisproject {
         explicit Road(std::vector<Point2> centreline, double width);
 
         // Random closed loop
-        static Road procedural(unsigned seed, double radius = 25.0, double width = 4.0, int points = 400,
+        static Road procedural(unsigned seed, double radius = 30.0, double width = 4.0, int points = 400,
                           double wiggle = 0.3, int maxBumps = 4);
 
         // A pose on the centreline at point 0
@@ -28,10 +29,12 @@ namespace aisproject {
 
         const std::vector<Point2>& centreline() const { return pts_; }
         double width() const { return width_; }
+        double length() const { return cumulative_.back(); }   // [m] once around
 
     private:
-        std::vector<Point2> pts_;   // closed loop
+        std::vector<Point2> pts_;          // closed loop
         double width_;
+        std::vector<double> cumulative_;   // [m] distance along the road to each point
     };
 
 }
