@@ -80,7 +80,7 @@ int main(int argc, char** argv) {
                 if (o.distance <= 0.0) continue;                                       // beside or behind us
                 if (std::abs(o.offset - t.crossTrack) >= barrel + halfBody + 0.15) continue;   // clear of it
                 const double safe = std::sqrt(2.0 * 3.0 * std::max(0.0, o.distance - 3.0));  // can still stop 3 m short
-                desired = std::min(desired, std::max(safe, 1.0));                      // but keep rolling: only a moving car can steer
+                desired = std::min(desired, std::max(safe, 1.0));                      // but keep rolling, only a moving car can steer
             }
 
             for (std::size_t i = 0; i < t.ranges.size(); ++i) {
